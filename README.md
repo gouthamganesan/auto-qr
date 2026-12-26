@@ -26,13 +26,11 @@
   </tr>
 </table>
 
-<p align="center"><sub>Screenshots use a made-up driver. "Auto QR" is a working name.</sub></p>
+<p align="center"><sub>Screenshots use a made-up driver.</sub></p>
 
 ## Why
 
 Most auto drivers I ride with don't carry a printed QR. It lives inside their UPI app, a few taps deep, and every app hides it somewhere different. A few have made it their wallpaper. This is that trick, done properly, for everyone else.
-
-**No driver has used it yet.** The test that counts is whether it's still on their phone a week later.
 
 ## What it does
 
@@ -79,7 +77,6 @@ For the web page, open `web/index.html`. After changing anything in `web/src`, r
 
 - Tested on a Pixel emulator. Vivo, Oppo, Xiaomi and Samsung lock screens are not tested, and some of them replace the wallpaper with their own.
 - Two or more notifications from other apps can still cover the QR. Tapping "Tap to show your QR" opens it in full.
-- The translations were written by AI, and no native speaker has checked them yet.
 - Android turns bubbles off on phones with very little memory.
 
 <details>
