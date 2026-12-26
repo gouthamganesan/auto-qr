@@ -1,0 +1,9 @@
+.DS_Store
+.gradle/
+.kotlin/
+build/
+local.properties
+node_modules/
+__pycache__/
+*.keystore
+*.jks

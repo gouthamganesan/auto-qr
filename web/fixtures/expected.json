@@ -1,0 +1,93 @@
+{
+ "light.png": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=Test%20Driver&aid=uGICAgIDfake0Example&cu=INR",
+  "error": null,
+  "name": "Test Driver",
+  "id": "test.driver@okexample"
+ },
+ "dark-inverted.png": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=Test%20Driver&aid=uGICAgIDfake0Example&cu=INR",
+  "error": null,
+  "name": "Test Driver",
+  "id": "test.driver@okexample"
+ },
+ "logo.png": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=Test%20Driver&aid=uGICAgIDfake0Example&cu=INR",
+  "error": null,
+  "name": "Test Driver",
+  "id": "test.driver@okexample"
+ },
+ "merchant-signed.png": {
+  "payload": "upi://pay?mode=02&pa=fake-merchant.0001234567@examplebank&purpose=00&mc=4121&pn=Test%20%26%20Sons%20Auto%2FCab%20Stand%2C%20T.%20Nagar&tr=FAKE0000123456789012345678901234&tn=Fare%20100%25%20digital+ok&orgid=000000&cu=INR&Tid=&url=https%3A%2F%2Fexample.com%2Fr%3Fa%3D1%26b%3D2&sign=MEUCIQDfakeFAKEfake+/0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJK/LMNOPQRSTUVWXYZ+fakeAiBnotARealSignature0000000000000000/abcdefg==",
+  "error": null,
+  "name": "Test & Sons Auto/Cab Stand, T. Nagar",
+  "id": "fake-merchant.0001234567@examplebank"
+ },
+ "fixed-amount.png": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=Test%20Driver&am=250.00&cu=INR",
+  "error": null,
+  "name": "Test Driver",
+  "id": "test.driver@okexample",
+  "amount": "₹250"
+ },
+ "not-upi.png": {
+  "payload": null,
+  "error": "That is not a UPI QR"
+ },
+ "no-qr.png": {
+  "payload": null,
+  "error": "No QR in that image"
+ },
+ "small-in-tall.png": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=Test%20Driver&aid=uGICAgIDfake0Example&cu=INR",
+  "error": null
+ },
+ "coloured-dots.png": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=Test%20Driver&aid=uGICAgIDfake0Example&cu=INR",
+  "error": null
+ },
+ "pale-yellow.png": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=Test%20Driver&aid=uGICAgIDfake0Example&cu=INR",
+  "error": null
+ },
+ "whatsapp.jpg": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=Test%20Driver&aid=uGICAgIDfake0Example&cu=INR",
+  "error": null
+ },
+ "photo-tilted.jpg": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=Test%20Driver&aid=uGICAgIDfake0Example&cu=INR",
+  "error": null
+ },
+ "web-and-upi.png": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=Test%20Driver&aid=uGICAgIDfake0Example&cu=INR",
+  "error": null
+ },
+ "tamil-name.png": {
+  "payload": "upi://pay?pa=test.driver@okexample&pn=டெஸ்ட் டிரைவர்&cu=INR",
+  "error": null,
+  "name": "டெஸ்ட் டிரைவர்"
+ },
+ "hostile-name.png": {
+  "payload": "UPI://PAY?PN=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&PA=test.driver@okexample",
+  "error": null,
+  "name": "<img src=x onerror=alert(1)>"
+ },
+ "long-name.png": {
+  "payload": "upi://pay?pa=a.really.long.test.driver.identifier.number.0000000001@okexamplebank&pn=Test%20Venkatasubramaniam%20Ramanathan%20Auto%20Driver&am=&cu=INR",
+  "error": null,
+  "name": "Test Venkatasubramaniam Ramanathan Auto Driver"
+ },
+ "no-name.png": {
+  "payload": "upi://pay?pa=test.driver@okexample&cu=INR",
+  "error": null,
+  "name": "This QR has no name in it"
+ },
+ "two-ids.png": {
+  "payload": null,
+  "error": "That QR has two UPI IDs"
+ },
+ "no-id.png": {
+  "payload": null,
+  "error": "That QR has no UPI ID"
+ }
+}

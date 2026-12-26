@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%CSP%">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#F5C400">
+<meta name="referrer" content="no-referrer">
+<title>Your UPI QR on your lock screen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23F5C400'/%3E%3Cpath fill='%2315130C' fill-rule='evenodd' d='M4 4h7v7H4zm2 2v3h3V6zm7-2h7v7h-7zm2 2v3h3V6zM4 13h7v7H4zm2 2v3h3v-3zm7-2h3v3h-3zm4 4h3v3h-3z'/%3E%3C/svg%3E">
+<style>%CSS%</style>
+</head>
+<body>
+<!--
+Third-party work inside this file:
+  jsQR 1.4.0 (reads QR codes), Apache License 2.0, https://github.com/cozmo/jsQR
+  qrcode-generator 2.0.4 (draws QR codes), Copyright (c) 2009 Kazuhiko Arase, MIT License, http://www.d-project.com/
+  Anek Latin (typeface, subset), Copyright 2021 The Anek Project Authors, SIL Open Font License 1.1, https://github.com/EkType/Anek
+Full licence texts are at the end of this file.
+-->
+<main id="app">
+
+  <section class="screen" id="start">
+    <div class="top">
+      <h1 tabindex="-1">Your UPI QR on your lock screen</h1>
+      <svg class="swap" viewBox="0 0 316 212" role="img" aria-label="The small QR in your payment app becomes a big QR on your lock screen">
+        <defs>
+          <path id="qr-art" d="M0 0h5v1H0zM0 4h5v1H0zM0 1h1v3H0zM4 1h1v3H4zM2 2h1v1H2zM8 0h5v1H8zM8 4h5v1H8zM8 1h1v3H8zM12 1h1v3h-1zM10 2h1v1h-1zM0 8h5v1H0zM0 12h5v1H0zM0 9h1v3H0zM4 9h1v3H4zM2 10h1v1H2zM6 0h1v2H6zM6 3h1v3H6zM0 6h2v1H0zM3 6h2v1H3zM7 6h2v1H7zM10 6h1v2h-1zM12 6h1v3h-1zM6 8h2v1H6zM8 9h2v2H8zM6 10h1v3H6zM11 10h2v1h-2zM10 12h1v1h-1zM8 12h1v1H8zM12 12h1v1h-1z"/>
+        </defs>
+        <g transform="translate(2 22)">
+          <rect x="2" y="2" width="84" height="172" rx="13" fill="#fff" stroke="#15130C" stroke-width="4"/>
+          <path fill="#c9c5b8" d="M13 16h28v7H13zM13 30h50v4H13zM13 116h62v6H13zM13 128h42v5H13zM13 144h28v17H13zM47 144h28v17H47z"/>
+          <use href="#qr-art" fill="#15130C" transform="translate(24.5 53) scale(3)"/>
+        </g>
+        <path d="M113 110h58m-17-17 17 17-17 17" fill="none" stroke="#15130C" stroke-width="5"/>
+        <g transform="translate(206 0)">
+          <rect x="2" y="2" width="102" height="208" rx="15" fill="#15130C" stroke="#15130C" stroke-width="4"/>
+          <path fill="#fff" fill-rule="evenodd" d="M27 28h4v18h-4zM35 28h12v18H35zm4 4v10h4V32zM51 32h3v3h-3zM51 39h3v3h-3zM59 28h4v18h-4zM67 28h12v18H67zm4 4v10h4V32z"/>
+          <rect x="13" y="88" width="80" height="86" rx="4" fill="#fff"/>
+          <use href="#qr-art" fill="#15130C" transform="translate(23.8 94) scale(4.5)"/>
+          <path fill="#15130C" d="M33 161h40v6H33z"/>
+        </g>
+      </svg>
+    </div>
+    <div class="sheet">
+      <p>Open your payment app, show your QR and take a screenshot. Then pick it here.</p>
+      <button class="main" data-pick>Pick your QR screenshot</button>
+      <p class="quiet">Your image stays on this phone. Nothing is uploaded.</p>
+      <noscript><p><strong>This page needs JavaScript. Turn it on in your browser and open the page again.</strong></p></noscript>
+    </div>
+  </section>
+
+  <section class="screen" id="busy" hidden>
+    <div class="top low">
+      <img class="picked" alt="">
+      <h2 tabindex="-1" id="busy-text" role="status">Looking for your QR</h2>
+      <div class="bar" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <section class="screen" id="error" hidden>
+    <div class="top low">
+      <img class="picked" alt="The image you picked">
+      <h2 tabindex="-1" id="error-title"></h2>
+      <p class="lead" id="error-text"></p>
+    </div>
+    <div class="sheet">
+      <button class="main" data-pick>Pick another image</button>
+    </div>
+  </section>
+
+  <section class="screen" id="confirm" hidden>
+    <div class="top low">
+      <img class="picked" alt="The image you picked">
+      <h2 tabindex="-1">Is this you?</h2>
+      <div>
+        <p class="who" id="who"></p>
+        <p class="upi" id="upi"></p>
+      </div>
+      <div class="alert" id="amount" hidden>
+        <p><strong id="amount-title"></strong></p>
+        <p id="amount-text"></p>
+      </div>
+    </div>
+    <div class="sheet" id="confirm-plain">
+      <p>Check every letter. Your passengers' money goes to this UPI ID.</p>
+      <button class="main" data-yes>Yes, this is me</button>
+      <button class="line" data-pick>No, pick another image</button>
+    </div>
+    <div class="sheet" id="confirm-amount" hidden>
+      <button class="main" data-pick>Pick another image</button>
+      <button class="line" data-yes>Use this QR anyway</button>
+    </div>
+  </section>
+
+  <section class="screen" id="result" hidden>
+    <div class="top stage">
+      <h2 class="sr" tabindex="-1">Your lock screen picture</h2>
+      <div class="phone" id="phone">
+        <img id="preview" alt="Lock screen picture with your QR, name and UPI ID">
+        <div class="clock" aria-hidden="true"><b id="clock-time"></b><span id="clock-date"></span></div>
+      </div>
+    </div>
+    <div class="sheet">
+      <p class="quiet tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>We scanned this picture. It matches.</p>
+      <fieldset class="looks">
+        <legend class="sr">Background</legend>
+        <label><input type="radio" name="look" value="auto" checked><i class="auto"></i>Auto</label>
+        <label><input type="radio" name="look" value="night"><i class="night"></i>Night</label>
+        <label><input type="radio" name="look" value="plain"><i class="plain"></i>Plain</label>
+      </fieldset>
+      <button class="main" id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></svg>Save image</button>
+      <div class="pair">
+        <button class="line" id="share" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>Share</button>
+        <button class="line" id="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM18 3H6v4h12z"/></svg>Print stickers</button>
+      </div>
+      <button class="text" data-pick>Use a different QR</button>
+    </div>
+  </section>
+
+  <section class="screen" id="saved" hidden>
+    <div class="top">
+      <h2 tabindex="-1">Now put it on your lock screen</h2>
+      <ol class="steps">
+        <li>Open Photos or Gallery. The picture is in Downloads.</li>
+        <li>Open the picture and tap the menu, usually three dots.</li>
+        <li>Tap <b>Use as</b> or <b>Set as wallpaper</b>. Don't zoom in.</li>
+        <li>Choose <b>Lock screen</b> only.</li>
+      </ol>
+    </div>
+    <div class="sheet">
+      <p><strong>Test it with ₹1.</strong> Lock your phone and scan it from another phone. Pay ₹1 and check that you got the money.</p>
+      <button class="main" id="back">Back to my picture</button>
+      <button class="text" id="again">Save the image again</button>
+    </div>
+  </section>
+</main>
+
+<input type="file" id="file" accept="image/*" hidden>
+<div id="stickers" aria-hidden="true"></div>
+
+<script>%JSQR%</script>
+<script>%QRCODE%</script>
+<script>%APP%</script>
+<!--
+%LICENCES%
+-->
+</body>
+</html>

@@ -1,0 +1,6 @@
+<resources>
+    <color name="window">#1F1C10</color>
+    <style name="Theme.AutoQr" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+    </style>
+</resources>
