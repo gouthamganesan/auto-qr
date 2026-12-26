@@ -5,18 +5,28 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
+import androidx.annotation.StringRes
 import androidx.core.content.res.ResourcesCompat
 import kotlin.math.min
 
-/** Only the background changes between looks. The code itself is always black on white. */
-enum class Look(val label: String, val background: Int, val band: Int) {
-    Auto("Auto", 0xFFF5C400.toInt(), 0xFF15130C.toInt()),
-    Night("Night", 0xFF0B0B0A.toInt(), 0xFFF5C400.toInt()),
-    Plain("Plain", 0xFFF2F0E8.toInt(), 0xFF15130C.toInt()),
+/**
+ * One strong colour each, with a single shape rising behind the card in quieter tones of it, so the clock
+ * and notifications stay readable. The code itself is always black on white.
+ */
+enum class Look(@StringRes val label: Int, val background: Int, val shape: List<Int>, val auto: Int) {
+    /** A low sun. */
+    Marigold(R.string.look_marigold, 0xFFFFA800.toInt(), listOf(0xFFFFBF3D.toInt()), 0xFF1B1403.toInt()),
+
+    /** The eye of a feather. */
+    Peacock(R.string.look_peacock, 0xFF007F7A.toInt(), listOf(0xFF0E968E.toInt(), 0xFF27B5A2.toInt(), 0xFF0B4C8C.toInt()), 0xFFFFF1D0.toInt()),
+
+    /** A flower opening. */
+    Rani(R.string.look_rani, 0xFFD4126A.toInt(), listOf(0xFFE33A85.toInt(), 0xFFEE5C9C.toInt()), 0xFFFFF1D0.toInt()),
 }
 
 class Artwork(private val context: Context) {
@@ -34,13 +44,14 @@ class Artwork(private val context: Context) {
         val side = min(width * 0.76f, height * 0.39f / CARD_RATIO)
         val left = (width - side) / 2f
         val top = height * CARD_TOP
-        drawCard(canvas, qr, left, top, side, look.band)
+        drawShape(canvas, look, width / 2f, top, width.toFloat())
+        drawCard(canvas, qr, left, top, side, edge = null)
         // An auto parked on the card. It sits where notifications land first, so they cover it before the code.
         context.getDrawable(R.drawable.art_auto)?.mutate()?.run {
-            setTint(look.band)
+            setTint(look.auto)
             val wide = side * 0.34f
             val right = left + side * 0.94f
-            val ground = top - side * EDGE
+            val ground = top
             setBounds((right - wide).toInt(), (ground - wide * intrinsicHeight / intrinsicWidth).toInt(), right.toInt(), ground.toInt())
             draw(canvas)
         }
@@ -54,18 +65,44 @@ class Artwork(private val context: Context) {
         val bitmap = Bitmap.createBitmap((side + margin * 2).toInt(), (side * CARD_RATIO + margin * 2).toInt(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(Color.WHITE)
-        drawCard(canvas, qr, margin, margin, side, Color.BLACK)
+        drawCard(canvas, qr, margin, margin, side, edge = Color.BLACK)
         return bitmap
     }
 
-    private fun drawCard(canvas: Canvas, qr: UpiQr, left: Float, top: Float, side: Float, band: Int) {
+    /** The top half shows above the card; the card hides the rest. */
+    private fun drawShape(canvas: Canvas, look: Look, x: Float, y: Float, width: Float) {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        when (look) {
+            Look.Marigold -> { paint.color = look.shape[0]; canvas.drawCircle(x, y, width * 0.40f, paint) }
+            Look.Peacock -> look.shape.forEachIndexed { i, tone -> paint.color = tone; canvas.drawCircle(x, y, width * (0.44f - i * 0.12f), paint) }
+            Look.Rani -> look.shape.forEachIndexed { ring, tone ->
+                paint.color = tone
+                val long = width * (0.46f - ring * 0.12f)
+                val wide = width * (0.115f - ring * 0.02f)
+                for (i in 0..6) {
+                    canvas.save()
+                    canvas.rotate(-90f + i * 30f, x, y)
+                    canvas.drawPath(Path().apply {
+                        moveTo(x, y)
+                        cubicTo(x - wide * 1.5f, y - long * 0.45f, x - wide, y - long * 0.8f, x, y - long)
+                        cubicTo(x + wide, y - long * 0.8f, x + wide * 1.5f, y - long * 0.45f, x, y)
+                    }, paint)
+                    canvas.restore()
+                }
+            }
+        }
+    }
+
+    private fun drawCard(canvas: Canvas, qr: UpiQr, left: Float, top: Float, side: Float, edge: Int?) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val card = RectF(left, top, left + side, top + side * CARD_RATIO)
         val radius = side * 0.045f
-        // A solid edge keeps the white card findable on a pale background and in print.
-        paint.color = band
-        val edge = side * EDGE
-        canvas.drawRoundRect(RectF(card.left - edge, card.top - edge, card.right + edge, card.bottom + edge), radius + edge, radius + edge, paint)
+        if (edge != null) {
+            // Printed on white paper, the card needs an outline to cut along.
+            val line = side * EDGE
+            paint.color = edge
+            canvas.drawRoundRect(RectF(card.left - line, card.top - line, card.right + line, card.bottom + line), radius + line, radius + line, paint)
+        }
         paint.color = Color.WHITE
         canvas.drawRoundRect(card, radius, radius, paint)
 

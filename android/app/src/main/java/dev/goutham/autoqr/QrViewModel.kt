@@ -11,6 +11,7 @@ import android.provider.MediaStore
 import android.view.WindowManager
 import android.os.Build
 import android.util.DisplayMetrics
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -26,6 +27,7 @@ import java.io.IOException
 import kotlin.math.max
 
 sealed interface Screen {
+    data object Language : Screen
     data object Start : Screen
     data class Confirm(val qr: UpiQr) : Screen
     data class Ready(val qr: UpiQr) : Screen
@@ -35,12 +37,16 @@ class QrViewModel(app: Application) : AndroidViewModel(app) {
     private val store = QrStore(app)
     private val art = Artwork(app)
 
-    var screen by mutableStateOf<Screen>(store.qr?.let { Screen.Ready(it) } ?: Screen.Start); private set
+    var screen by mutableStateOf<Screen>(if (store.language == null) Screen.Language else home()); private set
     var look by mutableStateOf(store.look); private set
-    var preview by mutableStateOf<Bitmap?>(null); private set
-    var problem by mutableStateOf<String?>(null); private set
+    var previews by mutableStateOf<Map<Look, Bitmap>>(emptyMap()); private set
+    @get:StringRes var problem by mutableStateOf<Int?>(null); private set
     var busy by mutableStateOf(false); private set
-    var message by mutableStateOf<String?>(null)
+    @get:StringRes var message by mutableStateOf<Int?>(null)
+
+    /** Set once the first slide has been read, so a failed picture comes back to the second. */
+    var sawProblem by mutableStateOf(false)
+    val language get() = store.language
 
     val screenSize: Pair<Int, Int> = run {
         val windows = app.getSystemService(WindowManager::class.java)
@@ -49,21 +55,26 @@ class QrViewModel(app: Application) : AndroidViewModel(app) {
         minOf(w, h) to max(w, h)
     }
 
-    init { (screen as? Screen.Ready)?.let { draw(it.qr) } }
+    init { store.qr?.let(::draw) }
+
+    private fun home(): Screen = store.qr?.let { Screen.Ready(it) } ?: Screen.Start
+
+    fun chooseLanguage() { screen = Screen.Language }
+    fun speak(language: Language) { store.language = language.tag; screen = home() }
 
     fun read(uri: Uri) = work {
         problem = null
         val texts = try { withContext(Dispatchers.Default) { QrCodec.decode(load(uri)) } } catch (_: IOException) {
-            problem = "That picture couldn't be opened. Try taking a new screenshot."; screen = Screen.Start; return@work
+            problem = R.string.error_open; screen = Screen.Start; return@work
         } catch (_: SecurityException) {
-            problem = "That picture couldn't be opened. Try choosing it again."; screen = Screen.Start; return@work
+            problem = R.string.error_open; screen = Screen.Start; return@work
         }
         val codes = texts.mapNotNull(UpiQr::parse)
         if (codes.size != 1) screen = Screen.Start
         when {
-            texts.isEmpty() -> problem = "No QR found in that picture. Use a clear screenshot with the whole QR in it."
-            codes.isEmpty() -> problem = "That QR isn't for UPI payments. Use the one from your payment app."
-            codes.size > 1 -> problem = "There's more than one payment QR in that picture. Use one with only yours."
+            texts.isEmpty() -> problem = R.string.error_none
+            codes.isEmpty() -> problem = R.string.error_not_upi
+            codes.size > 1 -> problem = R.string.error_many
             else -> screen = Screen.Confirm(codes.single())
         }
     }
@@ -71,9 +82,9 @@ class QrViewModel(app: Application) : AndroidViewModel(app) {
     fun confirm(qr: UpiQr) = work {
         // Read the finished picture back. If it doesn't say exactly what the original said, it isn't offered.
         val (w, h) = screenSize
-        val faithful = withContext(Dispatchers.Default) { QrCodec.decode(art.wallpaper(qr, look, w, h)) == listOf(qr.payload) }
+        val faithful = withContext(Dispatchers.Default) { Look.entries.all { QrCodec.decode(art.wallpaper(qr, it, w, h)) == listOf(qr.payload) } }
         if (!faithful) {
-            problem = "This QR couldn't be copied exactly, so nothing was made. Try the plain QR from your payment app."
+            problem = R.string.error_copy
             screen = Screen.Start
             return@work
         }
@@ -85,12 +96,11 @@ class QrViewModel(app: Application) : AndroidViewModel(app) {
     fun choose(next: Look) {
         look = next
         store.look = next
-        (screen as? Screen.Ready)?.let { draw(it.qr) }
     }
 
     /** Back to the start. The saved QR stays until a new one is confirmed. */
     fun startOver() { problem = null; screen = Screen.Start }
-    fun cancelChange() { problem = null; store.qr?.let { screen = Screen.Ready(it) } ?: run { screen = Screen.Start } }
+    fun cancelChange() { problem = null; screen = home() }
     val hasSaved get() = store.qr != null
 
     fun setLockScreen(qr: UpiQr) = work {
@@ -103,9 +113,9 @@ class QrViewModel(app: Application) : AndroidViewModel(app) {
             }?.let {
                 store.onLockScreen = true
                 LockScreenNote(getApplication()).show()
-                "Done. Lock your phone to see it."
-            } ?: "This phone won't let apps change the lock screen. Save the picture and set it from Gallery."
-        } catch (_: IOException) { "That didn't work. Save the picture and set it from Gallery." }
+                R.string.lock_done
+            } ?: R.string.lock_refused
+        } catch (_: IOException) { R.string.lock_refused }
     }
 
     fun save(qr: UpiQr) = work {
@@ -114,14 +124,14 @@ class QrViewModel(app: Application) : AndroidViewModel(app) {
                 val (w, h) = screenSize
                 val files = getApplication<Application>().contentResolver
                 val uri = files.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, "My QR ${look.label}.png")
+                    put(MediaStore.Images.Media.DISPLAY_NAME, "My QR ${look.name}.png")
                     put(MediaStore.Images.Media.MIME_TYPE, "image/png")
                     put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/My QR")
                 }) ?: throw IOException("no uri")
                 files.openOutputStream(uri)?.use { art.wallpaper(qr, look, w, h).compress(Bitmap.CompressFormat.PNG, 100, it) } ?: throw IOException("no stream")
             }
-            "Saved to your gallery."
-        } catch (_: IOException) { "That couldn't be saved. Check that your phone has space." }
+            R.string.saved
+        } catch (_: IOException) { R.string.save_failed }
     }
 
     fun share(qr: UpiQr, send: (Intent) -> Unit) = work {
@@ -133,7 +143,7 @@ class QrViewModel(app: Application) : AndroidViewModel(app) {
                 file.outputStream().use { art.wallpaper(qr, look, w, h).compress(Bitmap.CompressFormat.PNG, 100, it) }
                 FileProvider.getUriForFile(app, "${app.packageName}.files", file)
             }
-        } catch (_: IOException) { message = "That couldn't be shared. Check that your phone has space."; return@work }
+        } catch (_: IOException) { message = R.string.save_failed; return@work }
         val intent = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         intent.clipData = android.content.ClipData.newRawUri(null, uri)
         send(Intent.createChooser(intent, null))
@@ -141,12 +151,12 @@ class QrViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun sticker(qr: UpiQr): Bitmap = withContext(Dispatchers.Default) { art.sticker(qr) }
 
+    /** Half size is plenty on screen. The real picture is drawn at full size when it's used. */
     private fun draw(qr: UpiQr) {
-        val wanted = look
+        previews = emptyMap()
         viewModelScope.launch {
             val (w, h) = screenSize
-            val next = withContext(Dispatchers.Default) { art.wallpaper(qr, wanted, w, h) }
-            if (wanted == look) preview = next
+            previews = withContext(Dispatchers.Default) { Look.entries.associateWith { art.wallpaper(qr, it, w / 2, h / 2) } }
         }
     }
 

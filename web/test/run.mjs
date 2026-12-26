@@ -79,13 +79,13 @@ for (const [file, want] of Object.entries(expected)) {
     await tap(page, want.amount ? '#confirm-amount [data-yes]' : '#confirm-plain [data-yes]');
     await until(page, 'result', 'error');
     check(await step(page) === 'result', 'no picture made');
-    for (const look of ['auto', 'night', 'plain']) {
+    for (const look of ['marigold', 'peacock', 'rani']) {
       await page.$eval(`[value=${look}]`, (r) => r.click());
-      if (file === 'light.png' || look === 'auto') await shot(page, `${base}-result-${look}`);
+      if (file === 'light.png' || look === 'marigold') await shot(page, `${base}-result-${look}`);
       await tap(page, '#save');
       check((await saved(`${base}--${look}.png`)).includes(look), 'file name');
       await until(page, 'saved');
-      if (file === 'light.png' && look === 'auto') await shot(page, 'saved');
+      if (file === 'light.png' && look === 'marigold') await shot(page, 'saved');
       await tap(page, '#back');
       await until(page, 'result');
     }

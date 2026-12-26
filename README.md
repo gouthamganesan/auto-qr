@@ -11,14 +11,16 @@
 
 <table>
   <tr>
-    <td width="25%"><img src="docs/screens/start.webp" alt="First screen: a driver in an auto holding up a QR, and a button to choose the picture"></td>
-    <td width="25%"><img src="docs/screens/ready.webp" alt="Three looks to pick from, a preview, and a button to set it as the lock screen"></td>
-    <td width="25%"><img src="docs/screens/lock.webp" alt="A lock screen with the QR on a card and a small auto parked on top"></td>
-    <td width="25%"><img src="docs/screens/floating.webp" alt="The floating button open over the home screen, showing the QR"></td>
+    <td width="20%"><img src="docs/screens/language.webp" alt="First screen: twelve languages, each in its own script"></td>
+    <td width="20%"><img src="docs/screens/problem.webp" alt="A driver in an auto scratching his head over a phone full of apps, asking where the QR is"></td>
+    <td width="20%"><img src="docs/screens/ready.webp" alt="A lock screen preview you swipe to change its look, with two buttons below it"></td>
+    <td width="20%"><img src="docs/screens/lock.webp" alt="A lock screen with the QR on a card and a small auto parked on top"></td>
+    <td width="20%"><img src="docs/screens/floating.webp" alt="The floating button open over the home screen, showing the QR"></td>
   </tr>
   <tr>
-    <td align="center"><b>Choose</b><br>A screenshot from any UPI app</td>
-    <td align="center"><b>Pick a look</b><br>Auto, Night or Plain</td>
+    <td align="center"><b>Your language</b><br>Eleven Indian languages and English</td>
+    <td align="center"><b>Two slides</b><br>The problem, then the fix</td>
+    <td align="center"><b>Swipe for a look</b><br>Marigold, Peacock or Rani pink</td>
     <td align="center"><b>Lock screen</b><br>Ready before you unlock</td>
     <td align="center"><b>Floating button</b><br>Over the ride app</td>
   </tr>
@@ -39,6 +41,7 @@ Most auto drivers I ride with don't carry a printed QR. It lives inside their UP
 - **Sets the lock screen,** and adds a notification that opens the QR without unlocking the phone.
 - **Floats over other apps** using Android bubbles.
 - **Saves, shares or prints** the same picture.
+- **Speaks twelve languages,** picked on the first screen and changeable later.
 
 There's also a [web page](web/index.html) that makes the picture with nothing to install.
 
@@ -57,6 +60,7 @@ It can't tell whether the QR you gave it is yours. That's what "Is this you?" is
 - **Notifications cover the QR,** so the card sits as low as it can.
 - **An empty lock screen is worse.** Stock Android then draws a giant clock right over the code, and it stops scanning. The app's own notification keeps the clock small.
 - **Bubbles need one manual step.** Android only floats them after the driver picks "All conversations can bubble".
+- **A bubble can be thrown away,** so floating is a button to tap again. A switch would soon be showing the wrong thing.
 
 ## Run it
 
@@ -74,7 +78,8 @@ For the web page, open `web/index.html`. After changing anything in `web/src`, r
 ## Limits
 
 - Tested on a Pixel emulator. Vivo, Oppo, Xiaomi and Samsung lock screens are not tested, and some of them replace the wallpaper with their own.
-- With three or more notifications, the QR can still be partly covered. Tap the notification instead.
+- Two or more notifications from other apps can still cover the QR. Tapping "Tap to show your QR" opens it in full.
+- The translations were written by AI, and no native speaker has checked them yet.
 - Android turns bubbles off on phones with very little memory.
 
 <details>
@@ -88,6 +93,9 @@ The app is in [`android/app/src/main/java/dev/goutham/autoqr`](android/app/src/m
 | [`UpiQr`](android/app/src/main/java/dev/goutham/autoqr/UpiQr.kt) | Reads the name, ID and amount, and refuses anything that isn't a UPI payment |
 | [`QrCodec`](android/app/src/main/java/dev/goutham/autoqr/QrCodec.kt) | Finds a QR in a messy screenshot, and encodes the same text again |
 | [`Artwork`](android/app/src/main/java/dev/goutham/autoqr/Artwork.kt) | Draws the wallpaper and the print version |
+| [`WelcomeScreens`](android/app/src/main/java/dev/goutham/autoqr/WelcomeScreens.kt) | Language, the two slides, and "Is this you?" |
+| [`ReadyScreen`](android/app/src/main/java/dev/goutham/autoqr/ReadyScreen.kt) | The preview you swipe, the two buttons and the menu |
+| [`Languages`](android/app/src/main/java/dev/goutham/autoqr/Languages.kt) | The twelve languages, by number of speakers in India |
 | [`QrBubble`](android/app/src/main/java/dev/goutham/autoqr/QrBubble.kt) | The floating button |
 | [`LockScreenNote`](android/app/src/main/java/dev/goutham/autoqr/LockScreenNote.kt) | The lock screen notification, and putting things back after a restart |
 | [`web/src`](web/src) | The web page, built into one file |

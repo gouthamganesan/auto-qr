@@ -14,12 +14,12 @@ import androidx.core.app.NotificationCompat
  * stock Android draws a giant clock over the QR when there are no notifications at all, and other apps'
  * notifications can cover the QR. This keeps the clock small, and tapping it opens the QR without unlocking.
  */
-class LockScreenNote(private val context: Context) {
+class LockScreenNote(base: Context) {
+    private val context = Languages.wrap(base)
     private val manager = context.getSystemService(NotificationManager::class.java)
 
     fun show() {
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Lock screen QR", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "Opens your QR from the lock screen"
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.channel_lock), NotificationManager.IMPORTANCE_DEFAULT).apply {
             setSound(null, null)
             enableVibration(false)
             setShowBadge(false)
@@ -27,7 +27,7 @@ class LockScreenNote(private val context: Context) {
         val open = PendingIntent.getActivity(context, 2, Intent(context, LockedQrActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val note = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_qr)
-            .setContentTitle("Tap to show your QR")
+            .setContentTitle(context.getString(R.string.tap_to_show))
             .setContentIntent(open)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             // From Android 14 an ongoing note survives "Clear all" but can still be swiped away. Before that it can't.
@@ -48,10 +48,21 @@ class LockScreenNote(private val context: Context) {
 /** Notifications don't survive a restart, so put back whatever was on. */
 class RestartReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         val store = QrStore(context)
+        if (intent.action == FORGET_FLOATING) store.floating = false
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         if (store.qr == null) return
         if (store.onLockScreen) LockScreenNote(context).show()
         if (store.floating) QrBubble(context).show()
+    }
+
+    companion object {
+        private const val FORGET_FLOATING = "dev.goutham.autoqr.FORGET_FLOATING"
+
+        /** Sent by Android when the driver dismisses the floating QR, so a restart doesn't bring it back. */
+        fun forgetFloating(context: Context): PendingIntent = PendingIntent.getBroadcast(
+            context, 3, Intent(context, RestartReceiver::class.java).setAction(FORGET_FLOATING),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 }

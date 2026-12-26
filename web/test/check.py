@@ -13,10 +13,10 @@ def say(ok, what):
 for file, w in want.items():
     if w["error"]: continue
     base = file.split(".")[0]; row = []
-    for look in ("auto", "night", "plain"):
+    for look in ("marigold", "peacock", "rani"):
         im = Image.open(out / f"{base}--{look}.png").convert("RGB"); a = np.array(im)
         say(im.size == (1080, 2400), f"{base} {look} size {im.size}")
-        say((a[:996] == a[0, 0]).all() and (a[1976:] == a[0, 0]).all() and (a[:, :111] == a[0, 0]).all() and (a[:, -111:] == a[0, 0]).all(), f"{base} {look} clear areas")
+        say((a[:500] == a[0, 0]).all() and (a[1976:] == a[0, 0]).all() and (a[:, :40] == a[0, 0]).all() and (a[:, -40:] == a[0, 0]).all(), f"{base} {look} clear areas")
         z = [r.text for r in zxingcpp.read_barcodes(im)]
         say(z == [w["payload"]], f"{base} {look} zxing {z}")
         small = [r.text for r in zxingcpp.read_barcodes(im.resize((540, 1200), Image.LANCZOS))]

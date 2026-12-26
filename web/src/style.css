@@ -58,17 +58,17 @@ h1:focus-visible,h2:focus-visible{outline:0}
 .clock{position:absolute;inset:11% 0 auto;text-align:center;display:grid;line-height:1;color:var(--ink)}
 .clock b{font-size:19cqw;font-weight:600;font-variant-numeric:tabular-nums}
 .clock span{font-size:5.6cqw;margin-top:2px}
-.night .clock{color:var(--white)}
+.pale .clock{color:#FFF1D0}
 .tick{display:flex;gap:6px;align-items:center;margin-bottom:-2px}
 .tick svg{width:20px;height:20px}
 
 .looks{border:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.looks label{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;border-radius:14px;font-weight:650;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--line)}
+.looks label{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;min-height:52px;border-radius:14px;font-weight:650;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--line)}
 .looks input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.looks i{width:22px;height:22px;border-radius:6px;border:3px solid var(--ink)}
-.looks .auto{background:#F5C400}
-.looks .night{background:#0B0B0A;border-color:#F5C400;outline:1.5px solid #0B0B0A}
-.looks .plain{background:#F2F0E8}
+.looks i{width:22px;height:22px;border-radius:50%;flex:none}
+.looks .marigold{background:#FFA800}
+.looks .peacock{background:#007F7A}
+.looks .rani{background:#D4126A}
 .looks label:has(:checked){box-shadow:inset 0 0 0 3px var(--ink);font-weight:750}
 .looks label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

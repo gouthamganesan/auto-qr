@@ -1,3 +1,80 @@
 <resources>
-    <string name="app_name">My QR</string>
+    <string name="app_name" translatable="false">My QR</string>
+
+    <!-- First run -->
+    <string name="choose_language">Choose your language</string>
+    <string name="problem_title">The ride is over. Where\'s the QR?</string>
+    <string name="problem_body">It\'s deep inside a payment app, and your passenger is waiting.</string>
+    <string name="next">Next</string>
+
+    <!-- Choosing the picture -->
+    <string name="start_title">Show your QR in one tap</string>
+    <string name="step_screenshot">Take a screenshot of your QR in any payment app.</string>
+    <string name="step_choose">Choose that picture here.</string>
+    <string name="step_show">Put it on your lock screen, or let it float.</string>
+    <string name="choose_picture">Choose the picture</string>
+    <string name="reading">Reading your QR</string>
+    <string name="keep_mine">Keep the QR I have</string>
+    <string name="stays_here">Your QR stays on this phone. This app can\'t use the internet.</string>
+
+    <!-- When the picture won't do -->
+    <string name="error_open">That picture couldn\'t be opened. Try a new screenshot.</string>
+    <string name="error_none">No QR found in that picture. Use a clear screenshot with the whole QR in it.</string>
+    <string name="error_not_upi">That QR isn\'t for UPI payments. Use the one from your payment app.</string>
+    <string name="error_many">There\'s more than one payment QR in that picture. Use one with only yours.</string>
+    <string name="error_copy">This QR couldn\'t be copied exactly, so nothing was made. Try the plain QR from your payment app.</string>
+
+    <!-- Confirming who gets paid -->
+    <string name="is_this_you">Is this you?</string>
+    <string name="is_this_your_id">Is this your UPI ID?</string>
+    <string name="yes_use">Yes, use this</string>
+    <string name="no_another">No, choose another</string>
+    <string name="another_picture">Choose another picture</string>
+    <string name="use_anyway">Use it anyway</string>
+    <!-- %1$s is an amount in rupees, such as 120.00 -->
+    <string name="fixed_amount">This QR always asks for ₹%1$s. For rides, use the plain QR from your app, the one without an amount.</string>
+
+    <!-- The finished QR -->
+    <string name="set_lock">Set as lock screen</string>
+    <string name="replaces_picture">Replaces your lock screen picture.</string>
+    <!-- Button. Makes a small round button that floats over other apps and opens the QR. -->
+    <string name="float_qr">Float my QR</string>
+    <string name="lock_done">Done. Lock your phone to see it.</string>
+    <string name="lock_refused">This phone won\'t let apps change the lock screen. Save the picture and set it from Gallery.</string>
+    <string name="float_done">It\'s floating. Drag it where you like.</string>
+    <string name="float_title">One setting to change</string>
+    <string name="float_body">On the next screen, choose the first option. Then come back here.</string>
+    <string name="open_setting">Open the setting</string>
+    <string name="float_unsupported">This phone can\'t float it. Use the lock screen instead.</string>
+    <string name="need_notifications">Allow notifications for My QR in Settings, then try again.</string>
+
+    <!-- Menu -->
+    <string name="more">More</string>
+    <string name="save">Save picture</string>
+    <string name="share">Share</string>
+    <string name="print">Print</string>
+    <string name="change_qr">Change QR</string>
+    <string name="language">Language</string>
+    <string name="saved">Saved to your gallery.</string>
+    <string name="save_failed">That couldn\'t be saved. Check that your phone has space.</string>
+    <string name="no_app">Your phone has no app for that.</string>
+    <string name="no_print">This phone can\'t print. Save the picture and take it to a print shop.</string>
+
+    <!-- The three looks: marigold flower yellow, peacock blue-green, bright "rani" pink -->
+    <string name="look_marigold">Marigold</string>
+    <string name="look_peacock">Peacock</string>
+    <string name="look_rani">Rani pink</string>
+
+    <!-- Notification and floating button -->
+    <string name="tap_to_show">Tap to show your QR</string>
+    <string name="channel_float">Floating QR</string>
+    <string name="channel_lock">Lock screen QR</string>
+    <string name="empty_bubble">Open My QR and add your code first.</string>
+
+    <!-- Read aloud by screen readers -->
+    <string name="describe_problem">An auto driver searching his phone for his QR</string>
+    <string name="describe_start">An auto driver holding up his QR</string>
+    <string name="describe_preview">Preview of your lock screen</string>
+    <!-- %1$s is the driver's name or UPI ID -->
+    <string name="describe_code">Payment QR for %1$s</string>
 </resources>

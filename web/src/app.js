@@ -141,10 +141,12 @@ function readUpi(bytes) {
 
 const W = 1080, H = 2400, QUIET = 4;
 const LOOKS = {
-  auto: { ground: '#F5C400', edge: '#15130C' },
-  night: { ground: '#0B0B0A', edge: '#F5C400' },
-  plain: { ground: '#F2F0E8', edge: '#15130C' },
+  marigold: { ground: '#FFA800', shape: ['#FFBF3D'], auto: '#1B1403' },
+  peacock: { ground: '#007F7A', shape: ['#0E968E', '#27B5A2', '#0B4C8C'], auto: '#FFF1D0' },
+  rani: { ground: '#D4126A', shape: ['#E33A85', '#EE5C9C'], auto: '#FFF1D0' },
 };
+/** A small auto, 23.4 by 16.2, wheels on its bottom edge. Same drawing as the Android app. */
+const AUTO = 'M 60.1 64.0 C 59.55 64.0 59.2 63.6 59.2 63.1 C 59.2 62.55 59.65 62.15 60.4 62.1 C 65.5 61.9 71.7 61.9 76.8 62.1 C 77.55 62.15 78.0 62.55 78.0 63.1 C 78.0 63.6 77.65 64.0 77.1 64.0 Z M 60.4 63.9 C 59.6 66.2 58.35 69.6 58.05 72.4 C 58.0 73.1 58.0 74.0 58.1 74.7 C 58.2 75.25 58.6 75.6 59.23 75.6 A 2.8 2.8 0 0 1 64.77 75.6 L 75.73 75.6 A 2.8 2.8 0 0 1 79.8 73.52 C 80.5 73.38 81.0 72.75 81.0 71.9 C 81.0 70.65 79.6 69.9 77.6 69.6 L 76.5 63.9 L 74.1 63.9 C 74.75 63.9 75.15 64.3 75.25 64.9 L 76.1 69.2 C 76.3 70.4 75.6 71.2 74.4 71.2 L 64.6 71.2 C 63.7 71.2 63.2 70.6 63.2 69.7 L 63.55 64.9 C 63.6 64.3 63.95 63.9 64.6 63.9 L 60.4 63.9 Z M60,76a2,2 0 1,0 4,0a2,2 0 1,0 -4,0z M76.5,76a2,2 0 1,0 4,0a2,2 0 1,0 -4,0z';
 const FACE = 'Anek, "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif';
 
 function encode(bytes) {
@@ -159,6 +161,40 @@ function encode(bytes) {
     try { const q = make(level); if (q.getModuleCount() === best.getModuleCount()) best = q; } catch { break; }
   }
   return best;
+}
+
+/** A low sun, a feather's eye or an opening flower, rising from behind the card. Matches Artwork.kt. */
+function drawShape(g, look, x, y) {
+  const disc = (tone, r) => { g.fillStyle = tone; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  if (look === LOOKS.marigold) disc(look.shape[0], W * 0.40);
+  if (look === LOOKS.peacock) look.shape.forEach((tone, i) => disc(tone, W * (0.44 - i * 0.12)));
+  if (look === LOOKS.rani) look.shape.forEach((tone, ring) => {
+    const long = W * (0.46 - ring * 0.12), wide = W * (0.115 - ring * 0.02);
+    g.fillStyle = tone;
+    for (let i = 0; i < 7; i++) {
+      g.save();
+      g.translate(x, y);
+      g.rotate((i * 30 - 90) * Math.PI / 180);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(-wide * 1.5, -long * 0.45, -wide, -long * 0.8, 0, -long);
+      g.bezierCurveTo(wide, -long * 0.8, wide * 1.5, -long * 0.45, 0, 0);
+      g.fill();
+      g.restore();
+    }
+  });
+}
+
+/** Parked on the card, where notifications land first, so they cover it before the code. */
+function drawAuto(g, look, right, ground, wide) {
+  const k = wide / 23.4;
+  g.save();
+  g.translate(right - wide, ground - 16.2 * k);
+  g.scale(k, k);
+  g.translate(-57.8, -61.8);
+  g.fillStyle = look.auto;
+  g.fill(new Path2D(AUTO));
+  g.restore();
 }
 
 function drawCode(g, code, x, y, px) {
@@ -205,14 +241,12 @@ function drawWallpaper(code, upi, look) {
   const words = 128; // name and UPI ID, below the code's own white margin
   const tall = Math.max(948, px * cells + gap + words);
   const left = Math.round((W - side) / 2), top = Math.round(H * 0.42), bottom = top + tall;
-  const box = (grow, radius, colour) => {
-    g.fillStyle = colour;
-    g.beginPath();
-    g.roundRect(left - grow, top - grow, side + grow * 2, tall + grow * 2, radius);
-    g.fill();
-  };
-  box(10, 47, look.edge);
-  box(0, 37, '#fff');
+  drawShape(g, look, W / 2, top);
+  g.fillStyle = '#fff';
+  g.beginPath();
+  g.roundRect(left, top, side, tall, 37);
+  g.fill();
+  drawAuto(g, look, left + side * 0.94, top, side * 0.34);
   drawCode(g, code, left + Math.floor((side - px * cells) / 2), top + Math.floor((tall - words + gap - px * cells) / 2), px);
 
   g.fillStyle = '#15130C';
@@ -264,7 +298,7 @@ const ERRORS = {
 
 let current = null; // the UPI QR on screen
 let made = {};      // look name -> { blob, url }
-let look = 'auto';
+let look = 'marigold';
 let job = 0;        // guards against a second pick while the first is still being read
 
 function show(step) {
@@ -389,7 +423,7 @@ function fillStickers(src, upi) {
 function wear(name) {
   look = name;
   $('preview').src = made[name].url;
-  $('phone').classList.toggle('night', name === 'night');
+  $('phone').classList.toggle('pale', name !== 'marigold'); // pale clock on the darker two
 }
 
 const pngFile = () => new File([made[look].blob], `upi-qr-lock-screen-${look}.png`, { type: 'image/png' });

@@ -1,5 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose") }
 android {
+    // Every phone needs every language, because the driver picks one inside the app.
+    bundle { language { enableSplit = false } }
     namespace = "dev.goutham.autoqr"
     compileSdk = 36
     defaultConfig {
