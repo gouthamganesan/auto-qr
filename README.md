@@ -104,6 +104,6 @@ The app is in [`android/app/src/main/java/dev/goutham/autoqr`](android/app/src/m
 
 ## Credits
 
-[ZXing](https://github.com/zxing/zxing) reads and writes codes in the app, [jsQR](https://github.com/cozmo/jsQR) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) do it on the web. The typeface is [Anek Latin](https://github.com/EkType/Anek) ([OFL](android/app/src/main/assets/AnekLatin-OFL.txt)). The drawings were made with Antigravity.
+[ZXing](https://github.com/zxing/zxing) reads and writes codes in the app, [jsQR](https://github.com/cozmo/jsQR) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) do it on the web. The typeface is [Anek Latin](https://github.com/EkType/Anek) ([OFL](android/app/src/main/assets/AnekLatin-OFL.txt)). The drawings were made with Antigravity, and the icon with Gemini. [`art/icon/build.py`](art/icon/build.py) rebuilds every size of it.
 
 Android and Kotlin marks belong to their owners. This project isn't affiliated with NPCI or any UPI app.
