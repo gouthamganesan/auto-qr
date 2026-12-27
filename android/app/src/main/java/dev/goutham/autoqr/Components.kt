@@ -28,8 +28,10 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
@@ -40,16 +42,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
-/** Yellow above for what it is, plain below for what you do. The drawings are ink on yellow, so it stays yellow in dark mode. */
+/** Colour above for what it is, plain below for what you do. The colour stays the same in dark mode. */
 @Composable
-fun Split(top: @Composable BoxScope.() -> Unit, bottom: @Composable ColumnScope.() -> Unit) {
-    StatusBarOver(AutoYellow)
-    Column(Modifier.fillMaxSize().background(AutoYellow)) {
+fun Split(panel: Modifier = Modifier.background(AutoYellow), bar: Color = AutoYellow, top: @Composable BoxScope.() -> Unit, bottom: @Composable ColumnScope.() -> Unit) {
+    StatusBarOver(bar)
+    Column(Modifier.fillMaxSize().then(panel)) {
         Box(Modifier.weight(1f).fillMaxWidth().statusBarsPadding(), Alignment.Center, content = top)
         Surface(shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp), content = bottom)
         }
     }
+}
+
+/** The app icon's teal glow, for the yellow auto to stand out against. */
+val TealGlow = Modifier.drawBehind {
+    drawRect(Brush.radialGradient(listOf(Teal, DeepTeal), Offset(size.width / 2, size.height * 0.32f), size.height * 0.62f))
 }
 
 @Composable

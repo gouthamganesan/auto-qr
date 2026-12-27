@@ -19,6 +19,10 @@ import androidx.compose.ui.unit.sp
 val AutoYellow = Color(0xFFF5C400)
 val Ink = Color(0xFF15130C)
 
+/** The app icon's background, light behind the auto and deep at the edges. */
+val Teal = Color(0xFF2A9D94)
+val DeepTeal = Color(0xFF064A4A)
+
 /** The auto's own two colours: yellow holds the picture (primaryContainer), ink does the talking. */
 private val Light = lightColorScheme(
     primary = Ink, onPrimary = AutoYellow,

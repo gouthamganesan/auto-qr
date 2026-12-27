@@ -2,6 +2,7 @@ package dev.goutham.autoqr
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,9 +26,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -75,6 +80,7 @@ fun Welcome(model: QrViewModel, pick: () -> Unit) {
     Box {
         HorizontalPager(pages) { page ->
             if (page == 0) Split(
+                TealGlow, DeepTeal,
                 top = { Scene(R.drawable.art_searching, R.string.describe_problem, R.string.problem_title) },
                 bottom = {
                     Text(stringResource(R.string.problem_body), style = MaterialTheme.typography.bodyLarge)
@@ -84,7 +90,7 @@ fun Welcome(model: QrViewModel, pick: () -> Unit) {
             ) else ChoosePicture(model, pick)
         }
         Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 14.dp), Arrangement.spacedBy(8.dp)) {
-            repeat(2) { Box(Modifier.size(if (it == pages.currentPage) 24.dp else 8.dp, 8.dp).clip(CircleShape).background(if (it == pages.currentPage) Ink else Ink.copy(alpha = 0.3f))) }
+            repeat(2) { Box(Modifier.size(if (it == pages.currentPage) 24.dp else 8.dp, 8.dp).clip(CircleShape).background(if (it == pages.currentPage) Color.White else Color.White.copy(alpha = 0.45f))) }
         }
     }
 }
@@ -93,6 +99,7 @@ fun Welcome(model: QrViewModel, pick: () -> Unit) {
 fun ChoosePicture(model: QrViewModel, pick: () -> Unit) {
     if (model.hasSaved) BackHandler { model.cancelChange() }
     Split(
+        TealGlow, DeepTeal,
         top = { Scene(R.drawable.art_driver, R.string.describe_start, R.string.start_title) },
         bottom = {
             val problem = model.problem
@@ -115,13 +122,33 @@ fun ChoosePicture(model: QrViewModel, pick: () -> Unit) {
     )
 }
 
+/**
+ * The auto over its title. On small phones and in long languages that would leave him too small to see, so there
+ * the title goes first and a bigger auto comes up from behind the panel below, cut off at the bottom.
+ */
 @Composable
-private fun Scene(@DrawableRes art: Int, describe: Int, title: Int) =
-    Column(Modifier.fillMaxSize().padding(24.dp, 40.dp, 24.dp, 20.dp)) {
-        Image(painterResource(art), stringResource(describe), Modifier.weight(1f).fillMaxWidth())
-        Spacer(Modifier.height(20.dp))
-        Text(stringResource(title), Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineLarge, color = Ink)
+private fun Scene(@DrawableRes art: Int, @StringRes describe: Int, @StringRes title: Int) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val words = stringResource(title)
+    val large = MaterialTheme.typography.headlineLarge
+    val side = 24.dp
+    val picture: @Composable (Modifier, ContentScale) -> Unit = { modifier, scale ->
+        Image(painterResource(art), stringResource(describe), modifier, Alignment.TopCenter, scale)
     }
+    val titleHeight = with(LocalDensity.current) {
+        rememberTextMeasurer().measure(words, large, constraints = Constraints(maxWidth = (maxWidth - side * 2).roundToPx())).size.height.toDp()
+    }
+    if (maxHeight - titleHeight - 80.dp >= 280.dp) Column(Modifier.padding(side, 40.dp, side, 20.dp)) {
+        picture(Modifier.weight(1f).fillMaxWidth(), ContentScale.Fit)
+        Spacer(Modifier.height(20.dp))
+        Text(words, Modifier.fillMaxWidth(), style = large, color = Color.White)
+    } else Column(Modifier.padding(top = 36.dp)) {
+        Text(words, Modifier.fillMaxWidth().padding(horizontal = side), style = MaterialTheme.typography.headlineMedium, color = Color.White)
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp), Alignment.TopCenter) {
+            // Less than this shows only the roof.
+            if (maxHeight >= 110.dp) picture(Modifier.fillMaxWidth(0.7f).fillMaxHeight(), ContentScale.FillWidth)
+        }
+    }
+}
 
 @Composable
 fun Confirm(model: QrViewModel, qr: UpiQr, pick: () -> Unit) {
