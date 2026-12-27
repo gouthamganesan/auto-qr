@@ -12,7 +12,7 @@ from scipy import ndimage
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parents[1] / 'android/app/src/main/res/drawable-nodpi'
 CROP, SCALE = (48, 140, 816, 1084), 1.5
-WHEELS = ((0.17, 0.115), (0.50, 0.13), (0.83, 0.115))  # middle and half-width of each shadow, as parts of the width
+WHEELS = (0.107, 0.50, 0.892)  # the middle of each tyre, as a part of the width
 
 def cut_out(path):
     a = np.asarray(Image.open(path).convert('RGB')).astype(float)
@@ -50,17 +50,29 @@ def add_code(im, box):
     print('screen', [round(v) for v in box], 'modules', n, 'of', cell, 'px')
 
 def with_ground(im):
-    """Soft shadows where the wheels touch down."""
+    """Stands the auto on the floor: one soft shadow under all of it, darkest where the tyres touch."""
     w, h = im.size
-    shade = Image.new('L', im.size); d = ImageDraw.Draw(shade)
+    taller = Image.new('RGBA', (w, round(h * 1.03)))  # room for the shadow to fade out
+    taller.paste(im, (0, 0)); im = taller
     alpha = np.asarray(im.getchannel('A')) > 128
-    for middle, half in WHEELS:
-        column = alpha[:, int(middle * w)]
-        ground = np.where(column)[0].max()
-        d.ellipse([(middle - half) * w, ground - 0.016 * h, (middle + half) * w, ground + 0.012 * h], fill=150)
-    shade = shade.filter(ImageFilter.GaussianBlur(w * 0.012))
-    under = Image.merge('RGBA', [Image.new('L', im.size, c) for c in (0, 22, 22)] + [shade])
-    return Image.alpha_composite(under, im)
+    floor = [np.where(alpha[:, int(x * w)])[0].max() for x in WHEELS]
+    back, front = min(floor[0], floor[2]), floor[1]
+    out = Image.new('RGBA', im.size)
+    def shade(draw, dark, blur):
+        nonlocal out
+        m = Image.new('L', im.size); draw(ImageDraw.Draw(m))
+        m = m.filter(ImageFilter.GaussianBlur(w * blur)).point(lambda v: int(v * dark))
+        out = Image.alpha_composite(out, Image.merge('RGBA', [Image.new('L', im.size, c) for c in (0, 18, 18)] + [m]))
+    def under_tyres(half, tall):
+        def draw(d):
+            for x, y in zip(WHEELS, floor):
+                d.ellipse([(x - half) * w, y - tall * 1.3 * h, (x + half) * w, y + tall * h], fill=255)
+        return draw
+    shade(lambda d: d.polygon([(0.09 * w, back - 0.035 * h), (0.91 * w, back - 0.035 * h), (0.90 * w, back + 0.004 * h),
+                               (0.60 * w, front), (0.40 * w, front), (0.10 * w, back + 0.004 * h)], fill=255), 0.50, 0.022)
+    shade(under_tyres(0.075, 0.012), 0.55, 0.012)
+    shade(under_tyres(0.045, 0.006), 0.75, 0.004)
+    return Image.alpha_composite(out, im)
 
 for source, name in (('toy-1-searching.jpg', 'art_searching'), ('toy-2-found.jpg', 'art_driver')):
     raw, picture = cut_out(HERE / source)
